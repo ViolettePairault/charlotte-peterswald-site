@@ -1399,12 +1399,12 @@ window.cpSubmit = function (data) {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(data)
-  }).then(function (r) { if (r.ok && data.formType !== "Newsletter subscribe" && window.gtag) { window.gtag('event', 'conversion', {'send_to': 'AW-372919081/Wzd6CIaioeAcEKmW6bEB'}); } return { ok: r.ok }; }).catch(function () { return { ok: false }; });
+  }).then(function (r) { var cpTool = /^(Sale|Rent) appraisal/.test(data.formType || ""); var cpQualified = !cpTool || /^(Within 3 months|3 to 6 months|6 to 12 months)$/.test(data.timing || ""); if (r.ok && data.formType !== "Newsletter subscribe" && cpQualified && window.gtag) { window.gtag('event', 'conversion', {'send_to': 'AW-372919081/Wzd6CIaioeAcEKmW6bEB'}); } return { ok: r.ok }; }).catch(function () { return { ok: false }; });
 };
 
 /* Contact page form */
 document.addEventListener("DOMContentLoaded", function () {
-  var form = document.querySelector(".cform");
+  var form = Array.prototype.filter.call(document.querySelectorAll(".cform"), function (x) { return !x.closest("#apptModal") && !x.classList.contains("ap-form"); })[0];
   if (form) {
     var btn = form.querySelector(".btn.solid");
     var ins = form.querySelectorAll("input");
@@ -1521,12 +1521,11 @@ document.addEventListener("DOMContentLoaded", function () {
       var msg = document.getElementById("apptMsg").value.trim();
       if (!name) { apptNote.style.color = "#B91C1C"; apptNote.textContent = "Please enter your name."; return; }
       if (!phone && !email) { apptNote.style.color = "#B91C1C"; apptNote.textContent = "Please leave a phone number or an email so we can confirm."; return; }
-      if (!dateV) { apptNote.style.color = "#B91C1C"; apptNote.textContent = "Please choose a date."; return; }
       var dchk = new Date(dateV + "T00:00:00");
-      if (dchk.getDay() !== 1 && dchk.getDay() !== 3 && dchk.getDay() !== 5) { apptNote.style.color = "#B91C1C"; apptNote.textContent = "We're only available Monday, Wednesday or Friday."; return; }
-      if (!timeV) { apptNote.style.color = "#B91C1C"; apptNote.textContent = "Please choose a time."; return; }
+      if (dateV && dchk.getDay() !== 1 && dchk.getDay() !== 3 && dchk.getDay() !== 5) { apptNote.style.color = "#B91C1C"; apptNote.textContent = "We're only available Monday, Wednesday or Friday."; return; }
+      if (dateV && !timeV) { apptNote.style.color = "#B91C1C"; apptNote.textContent = "Please choose a time, or leave the date blank and we will call you."; return; }
       var slotDate = new Date(dateV + "T" + timeV + ":00");
-      if ((slotDate.getTime() - Date.now()) < 12 * 3600 * 1000) { apptNote.style.color = "#B91C1C"; apptNote.textContent = "Please choose a time at least 12 hours from now."; return; }
+      if (dateV && timeV && (slotDate.getTime() - Date.now()) < 12 * 3600 * 1000) { apptNote.style.color = "#B91C1C"; apptNote.textContent = "Please choose a time at least 12 hours from now."; return; }
       apptNote.style.color = "#8A867C"; apptNote.textContent = "Sending...";
       window.cpSubmit({ formType: "Appointment request", name: name, phone: phone, email: email, preferredDate: dateV, preferredTime: timeV, message: msg })
         .then(function (r) {
@@ -1547,11 +1546,23 @@ document.addEventListener("DOMContentLoaded", function () {
 <label>Name</label><input placeholder="Your name" id="apptName">
 <label>Phone</label><input placeholder="Mobile number" id="apptPhone">
 <label>Email</label><input placeholder="Email (optional)" id="apptEmail">
-<label>Preferred date</label><select id="apptDate"><option value="">Choose a date</option></select>
-<label>Preferred time</label><select id="apptTime"><option value="">Select a date first</option></select>
+<label>Preferred date (optional)</label><select id="apptDate"><option value="">Choose a date</option></select>
+<label>Preferred time (optional)</label><select id="apptTime"><option value="">Select a date first</option></select>
 <label>What's it about?</label><textarea rows="3" id="apptMsg" placeholder="Selling, buying, or property management"></textarea>
 <div style="margin-top:26px"><a class="btn solid" href="#" id="apptSubmit">Request appointment</a></div>
 </div>
 </div>
 </div>
+<style>
+.mcall{display:none}
+@media(max-width:860px){
+ .mcall{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));gap:10px}
+ .mcall a{flex:1;text-align:center;font-size:15px;padding:13px 10px;text-decoration:none;border:1px solid var(--ink)}
+ .mcall .c1{background:var(--ink);color:#fff}
+ .mcall .c2{color:var(--ink);background:#fff}
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ .apptModal.open ~ .mcall{display:none}
+}
+</style>
+<div class="mcall" role="navigation" aria-label="Contact Charlotte"><a class="c1" href="tel:+61407742120" onclick="if(window.gtag){gtag('event','conversion',{'send_to':'AW-372919081/0sA1CPPU-ucCEKmW6bEB'});}">Call Charlotte</a><a class="c2" href="appraisal.html">Private appraisal</a></div>
 </body></html>
