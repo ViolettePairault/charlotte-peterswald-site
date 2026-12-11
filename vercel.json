@@ -31,6 +31,16 @@
       "source": "/property-management-sydney/:path*",
       "destination": "/management",
       "permanent": true
+    },
+    {
+      "source": "/tools",
+      "destination": "/#price-guide",
+      "permanent": true
+    },
+    {
+      "source": "/tools.html",
+      "destination": "/#price-guide",
+      "permanent": true
     }
   ]
 }
